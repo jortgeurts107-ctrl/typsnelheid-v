@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TypeSnelheid — Typ Trainer NL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ─── TOKENS ─────────────────────────────────── */
+:root {
+  --bg:        #f7f4ef;
+  --surface:   #ffffff;
+  --surface2:  #f0ece4;
+  --border:    #e5dfd4;
+  --border2:   #cdc5b5;
+
+  --ink:       #18150f;
+  --ink2:      #6b6050;
+  --ink3:      #a89880;
+
+  --accent:    #c84b1a;
+  --accent2:   #a83a10;
+  --accentbg:  #fdf0eb;
+
+  --green:     #1a8c5a;
+  --greenbg:   #eaf7f0;
+  --red:       #cc3333;
+  --redbg:     #fdeaea;
+  --amber:     #b87010;
+  --amberbg:   #fef4e0;
+
+  --shadow1: 0 1px 4px rgba(0,0,0,.06);
+  --shadow2: 0 4px 16px rgba(0,0,0,.09);
+  --shadow3: 0 12px 48px rgba(0,0,0,.13);
+
+  --r: 12px;
+  --r2: 20px;
+}
+[data-theme=dark] {
+  --bg:        #131109;
+  --surface:   #1e1c14;
+  --surface2:  #272416;
+  --border:    #332e20;
+  --border2:   #4a4430;
+  --ink:       #f0ebe0;
+  --ink2:      #9a9080;
+  --ink3:      #6a6050;
+  --accent:    #f06030;
+  --accent2:   #f08050;
+  --accentbg:  rgba(240,96,48,.12);
+  --green:     #30c870;
+  --greenbg:   rgba(48,200,112,.12);
+  --red:       #f05050;
+  --redbg:     rgba(240,80,80,.12);
+  --amber:     #f0a030;
+  --amberbg:   rgba(240,160,48,.12);
+  --shadow1: 0 1px 4px rgba(0,0,0,.3);
+  --shadow2: 0 4px 16px rgba(0,0,0,.4);
+  --shadow3: 0 12px 48px rgba(0,0,0,.6);
+}
+
+/* ─── RESET ──────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  transition:background .3s,color .3s;
+  overflow-x:hidden;
+}
+
+/* ─── BLOBS ───────────────────────────────────── */
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);opacity:.5}
+.blob1{width:560px;height:560px;background:radial-gradient(#f5c89060,transparent 70%);top:-200px;left:-180px}
+.blob2{width:480px;height:480px;background:radial-gradient(#c0d8f060,transparent 70%);bottom:-160px;right:-160px}
+[data-theme=dark] .blob{opacity:.18}
+
+/* ─── LAYOUT ──────────────────────────────────── */
+.app{
+  position:relative;z-index:1;
+  max-width:880px;margin:0 auto;
+  padding:32px 24px 72px;
+  display:flex;flex-direction:column;gap:24px;
+}
+
+/* ─── HEADER ──────────────────────────────────── */
+.header{display:flex;align-items:center;justify-content:space-between;padding-bottom:4px}
+.logo{display:flex;align-items:center;gap:12px;user-select:none;text-decoration:none}
+.logo-mark{
+  width:40px;height:40px;
+  background:var(--accent);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:18px;font-weight:500;color:#fff;
+  box-shadow:0 2px 8px rgba(200,75,26,.35);
+  flex-shrink:0;
+}
+.logo-name{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:22px;font-weight:700;
+  color:var(--ink);letter-spacing:-.01em;
+}
+.logo-dot{color:var(--accent)}
+.theme-btn{
+  width:40px;height:40px;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  cursor:pointer;font-size:17px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s;
+  color:var(--ink2);
+}
+.theme-btn:hover{background:var(--surface2);border-color:var(--border2)}
+
+/* ─── HERO ────────────────────────────────────── */
+.hero{padding:4px 0 0}
+.hero-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(40px,6vw,64px);
+  line-height:1.08;
+  letter-spacing:-.025em;
+  color:var(--ink);
+  margin-bottom:14px;
+}
+.hero-title em{font-style:italic;color:var(--accent)}
+.hero-sub{
+  font-size:16px;font-weight:300;
+  color:var(--ink2);line-height:1.65;
+  max-width:500px;
+}
+
+/* ─── TABS ────────────────────────────────────── */
+.tabs-wrap{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:5px;
+  display:flex;gap:4px;flex-wrap:wrap;
+  box-shadow:var(--shadow1);
+}
+.tab{
+  background:transparent;border:none;
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;font-weight:500;
+  color:var(--ink2);
+  padding:9px 18px;border-radius:10px;
+  cursor:pointer;white-space:nowrap;
+  transition:all .15s;
+  display:flex;align-items:center;gap:7px;
+}
+.tab svg{flex-shrink:0;opacity:.7}
+.tab:hover{background:var(--surface2);color:var(--ink)}
+.tab.active{
+  background:var(--accent);color:#fff;
+  font-weight:600;
+  box-shadow:0 2px 8px rgba(200,75,26,.3);
+}
+.tab.active svg{opacity:1}
+
+/* ─── STATS ───────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sc{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  padding:18px 18px 14px;
+  box-shadow:var(--shadow1);
+  position:relative;overflow:hidden;
+  transition:box-shadow .2s,border-color .2s;
+}
+.sc:hover{box-shadow:var(--shadow2);border-color:var(--border2)}
+.sc::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0;
+}
+.sc-wpm::after {background:var(--accent)}
+.sc-acc::after {background:var(--green)}
+.sc-err::after {background:var(--red)}
+.sc-time::after{background:var(--amber)}
+.sv{
+  font-family:'JetBrains Mono',monospace;
+  font-size:32px;font-weight:500;
+  line-height:1;display:block;margin-bottom:5px;
+}
+.sc-wpm  .sv{color:var(--accent)}
+.sc-acc  .sv{color:var(--green)}
+.sc-err  .sv{color:var(--red)}
+.sc-time .sv{color:var(--amber)}
+.sl{
+  font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.09em;
+  color:var(--ink3);
+}
+
+/* ─── TYPING CARD ─────────────────────────────── */
+.tcard{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--r2);
+  padding:36px 40px 30px;
+  box-shadow:var(--shadow2);
+  transition:box-shadow .25s,border-color .25s;
+}
+.tcard.active{border-color:var(--border2);box-shadow:var(--shadow3)}
+
+/* News badge */
+.nbadge{
+  display:none;
+  align-items:center;gap:10px;
+  background:var(--accentbg);
+  border:1px solid rgba(200,75,26,.2);
+  border-radius:8px;padding:9px 14px;
+  margin-bottom:22px;
+  font-size:13px;font-weight:500;color:var(--accent);
+  overflow:hidden;
+}
+.nbadge.show{display:flex}
+.ndot{
+  width:7px;height:7px;background:var(--accent);
+  border-radius:50%;flex-shrink:0;
+  animation:pdot 1.8s ease infinite;
+}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.65)}}
+.ntitle{color:var(--ink2);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Text */
+.ttext{
+  font-family:'JetBrains Mono',monospace;
+  font-size:18px;line-height:2.1;
+  color:var(--ink3);
+  word-break:break-word;white-space:pre-wrap;
+  user-select:none;min-height:90px;
+  margin-bottom:22px;
+}
+.ch{position:relative;transition:color .06s}
+.ch.ok{color:var(--green)}
+.ch.bad{color:var(--red);background:var(--redbg);border-radius:3px}
+.ch.cur{color:var(--ink)}
+.ch.cur::after{
+  content:'';position:absolute;
+  left:0;bottom:0;width:100%;height:2.5px;
+  background:var(--accent);border-radius:2px;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Progress */
+.prog-row{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.prog-track{
+  flex:1;height:6px;
+  background:var(--surface2);
+  border-radius:99px;overflow:hidden;
+}
+.prog-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--amber));
+  border-radius:99px;
+  transition:width .18s ease;
+}
+.prog-pct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink3);min-width:36px;text-align:right}
+
+/* Divider */
+.sep{height:1px;background:var(--border);margin:22px 0}
+
+/* Textarea */
+.tinput{
+  width:100%;
+  background:var(--surface2);
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  color:var(--ink);
+  font-family:'JetBrains Mono',monospace;
+  font-size:15px;line-height:1.7;
+  padding:15px 20px;
+  resize:none;height:90px;outline:none;
+  caret-color:var(--accent);
+  transition:border-color .18s,box-shadow .18s;
+}
+.tinput::placeholder{color:var(--ink3)}
+.tinput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+
+.hint{
+  margin-top:10px;font-size:12px;color:var(--ink3);
+  display:flex;align-items:center;gap:6px;
+}
+kbd{
+  display:inline-block;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:5px;
+  padding:1px 7px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--ink2);
+}
+
+/* ─── CONTROLS ────────────────────────────────── */
+.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ctrl-left{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border:none;border-radius:var(--r);
+  font-family:'Inter',sans-serif;
+  font-size:14px;font-weight:500;
+  padding:11px 20px;cursor:pointer;
+  white-space:nowrap;line-height:1;
+  transition:all .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn svg{flex-shrink:0}
+
+.btn-primary{
+  background:var(--accent);color:#fff;
+  box-shadow:0 2px 10px rgba(200,75,26,.3);
+}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 4px 16px rgba(200,75,26,.4)}
+
+.btn-outline{
+  background:var(--surface);color:var(--ink2);
+  border:1.5px solid var(--border);
+}
+.btn-outline:hover{border-color:var(--border2);color:var(--ink)}
+
+.btn-ghost{background:transparent;color:var(--ink3);border:1.5px solid transparent}
+.btn-ghost:hover{color:var(--ink2);border-color:var(--border)}
+
+.btn.speaking{
+  background:#7c3aed;color:#fff;
+  border-color:transparent;
+  animation:ppurple 1.8s ease infinite;
+}
+@keyframes ppurple{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.4)}50%{box-shadow:0 0 0 8px rgba(124,58,237,0)}}
+
+/* ─── FOOTER ──────────────────────────────────── */
+.footer{text-align:center;font-size:12px;color:var(--ink3);padding-top:4px}
+
+/* ─── OVERLAY ─────────────────────────────────── */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(10,8,4,.5);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  animation:fin .25s ease;
+}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.rcard{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:24px;
+  padding:52px 56px 44px;
+  max-width:520px;width:92%;
+  text-align:center;
+  box-shadow:var(--shadow3);
+  animation:rup .35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes rup{from{opacity:0;transform:translateY(40px) scale(.93)}to{opacity:1;transform:none}}
+.r-emoji{font-size:56px;line-height:1;margin-bottom:16px;display:block}
+.r-title{
+  font-family:'Playfair Display',serif;
+  font-size:34px;letter-spacing:-.02em;
+  color:var(--ink);margin-bottom:10px;
+}
+.r-grade{
+  font-size:15px;color:var(--ink2);
+  margin-bottom:30px;line-height:1.55;
+}
+.r-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  background:var(--surface2);border-radius:var(--r);
+  padding:18px 12px;margin-bottom:28px;
+}
+.rs{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rn{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500;color:var(--ink)}
+.rl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.r-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-lg{padding:13px 30px;font-size:15px;font-weight:600}
+
+/* ─── LOADING ─────────────────────────────────── */
+.loading{
+  position:fixed;inset:0;z-index:90;
+  background:rgba(247,244,239,.82);
+  backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:16px;font-size:14px;color:var(--ink2);
+}
+[data-theme=dark] .loading{background:rgba(19,17,9,.82)}
+.spinner{
+  width:38px;height:38px;
+  border:3px solid var(--border);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── TOAST ───────────────────────────────────── */
+.toast{
+  position:fixed;bottom:28px;left:50%;z-index:200;
+  transform:translateX(-50%) translateY(60px);
+  background:var(--ink);color:var(--bg);
+  border-radius:var(--r);padding:10px 22px;
+  font-size:13.5px;font-weight:500;
+  box-shadow:var(--shadow2);
+  opacity:0;pointer-events:none;white-space:nowrap;
+  transition:transform .3s cubic-bezier(.34,1.4,.64,1),opacity .3s;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ─── SCROLLBAR ───────────────────────────────── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ─── RESPONSIVE ──────────────────────────────── */
+@media(max-width:620px){
+  .app{padding:20px 16px 48px;gap:18px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+  .tcard{padding:22px 18px 20px}
+  .ttext{font-size:15px;line-height:1.95}
+  .hero-title{font-size:36px}
+  .tabs-wrap{padding:4px;gap:3px}
+  .tab{font-size:12.5px;padding:8px 12px}
+  .rcard{padding:34px 22px 28px}
+  .r-stats{grid-template-columns:repeat(2,1fr)}
+  .controls{flex-direction:column;align-items:stretch}
+  .ctrl-left{flex-direction:column}
+  .btn{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-mark">T</div>
+      <span class="logo-name">TypeSnelheid<span class="logo-dot">.</span></span>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="Wissel thema">🌙</button>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="hero-title">Typ <em>sneller,</em><br>typ <em>beter.</em></h1>
+    <p class="hero-sub">Kies een tekstbron en begin direct met oefenen. WPM, nauwkeurigheid en fouten worden live bijgehouden.</p>
+  </section>
+
+  <!-- TABS -->
+  <div class="tabs-wrap" id="tabs">
+    <button class="tab active" data-src="random">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+      Willekeurig
+    </button>
+    <button class="tab" data-src="news">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>
+      NOS Nieuws
+    </button>
+    <button class="tab" data-src="story">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Verhaal
+    </button>
+    <button class="tab" data-src="hard">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Moeilijk
+    </button>
+    <button class="tab" data-src="ai">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      AI Tekst
+    </button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="sc sc-wpm">
+      <span class="sv" id="wpm">0</span>
+      <span class="sl">Woorden / min</span>
+    </div>
+    <div class="sc sc-acc">
+      <span class="sv" id="acc">—</span>
+      <span class="sl">Nauwkeurig</span>
+    </div>
+    <div class="sc sc-err">
+      <span class="sv" id="err">0</span>
+      <span class="sl">Fouten</span>
+    </div>
+    <div class="sc sc-time">
+      <span class="sv" id="time">0:00</span>
+      <span class="sl">Tijd</span>
+    </div>
+  </div>
+
+  <!-- TYPING CARD -->
+  <div class="tcard" id="tcard">
+    <div class="nbadge" id="nbadge">
+      <span class="ndot"></span>
+      <strong>NOS&nbsp;</strong>
+      <span class="ntitle" id="ntitle"></span>
+    </div>
+
+    <div class="ttext" id="ttext"></div>
+
+    <div class="prog-row">
+      <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+      <span class="prog-pct" id="ppct">0%</span>
+    </div>
+
+    <div class="sep"></div>
+
+    <textarea id="tin" class="tinput"
+      placeholder="Klik hier en begin met typen…"
+      spellcheck="false" autocomplete="off"
+      autocorrect="off" autocapitalize="off"></textarea>
+
+    <p class="hint">
+      <kbd>Esc</kbd> reset &nbsp;·&nbsp; <kbd>Tab</kbd> nieuwe oefening
+    </p>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="ctrl-left">
+      <button class="btn btn-primary" id="btnNew">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+        Nieuwe oefening
+      </button>
+      <button class="btn btn-outline" id="btnNext" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Z"/></svg>
+        Volgend artikel
+      </button>
+      <button class="btn btn-outline" id="btnSpeak">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        Lees voor
+      </button>
+    </div>
+    <button class="btn btn-ghost" id="btnReset">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Reset
+    </button>
+  </div>
+
+  <footer class="footer">TypeSnelheid &nbsp;·&nbsp; Statische site &nbsp;·&nbsp; Werkt direct op Cloudflare Pages</footer>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="rcard">
+    <span class="r-emoji" id="remoji">🏅</span>
+    <h2 class="r-title">Oefening voltooid!</h2>
+    <p class="r-grade" id="rgrade"></p>
+    <div class="r-stats">
+      <div class="rs"><span class="rn" id="rwpm">0</span><span class="rl">WPM</span></div>
+      <div class="rs"><span class="rn" id="racc">—</span><span class="rl">Nauwkeurig</span></div>
+      <div class="rs"><span class="rn" id="rerr">0</span><span class="rl">Fouten</span></div>
+      <div class="rs"><span class="rn" id="rtime">0s</span><span class="rl">Tijd</span></div>
+    </div>
+    <div class="r-btns">
+      <button class="btn btn-primary btn-lg" id="btnOvNext">Volgende oefening →</button>
+      <button class="btn btn-ghost" id="btnOvRetry">Opnieuw</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading" style="display:none">
+  <div class="spinner"></div>
+  <span>Laden…</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ── Content ─────────────────────────────── */
+const RANDOMS = [
+  "De Nederlandse taal is een West-Germaanse taal en de officiële taal van Nederland en België. Met zo'n 24 miljoen moedertaalsprekers behoort het tot de meest gesproken talen in Europa.",
+  "Amsterdam staat bekend om zijn historische grachtengordel, wereldberoemde musea en levendige cultuur. De stad trekt jaarlijks miljoenen bezoekers uit de hele wereld aan.",
+  "Windmolens zijn een van de meest herkenbare symbolen van Nederland. Ze werden eeuwenlang gebruikt om water te pompen en graan te malen. Moderne windturbines wekken nu duurzame energie op.",
+  "Het Nederlandse fietsnetwerk is het uitgebreidste ter wereld. Er zijn meer fietsen dan inwoners, en de meeste Nederlanders fietsen dagelijks naar school of werk.",
+  "Tulpen zijn wereldwijd geassocieerd met Nederland, hoewel ze oorspronkelijk uit Centraal-Azië komen. De bloembollensector is een belangrijke tak van de Nederlandse economie.",
+  "De Deltawerken beschermen Nederland al decennia lang tegen overstromingen en worden beschouwd als een van de zeven moderne wereldwonderen van de techniek.",
+  "Rembrandt van Rijn wordt beschouwd als een van de grootste schilders aller tijden, beroemd om zijn meesterlijke gebruik van licht en schaduw.",
+];
+const STORIES = [
+  "Er was eens een kleine muis die in een grote bibliotheek woonde. Elke nacht klom hij langs de planken en las de mooiste verhalen. Op een avond vond hij een boek over verre landen. Vanaf dat moment droomde hij van reizen voorbij de horizon.",
+  "De oude vuurtoren stond al meer dan honderd jaar aan de kust. Door storm en stilte leidde hij schepen veilig naar de haven. De nieuwe bewaker leerde al snel dat de zee nooit twee keer hetzelfde gezicht laat zien.",
+  "In het dorp aan de voet van de berg leefde een horlogemaker die perfecte tijd bouwde. Elke klant verliet hem met niet alleen een gerepareerd uurwerk, maar ook een goed gesprek over het verloop van de tijd.",
+  "De twee broers hadden altijd ruzie over de stoel bij het raam. Totdat de winter zo hard aankwam dat ze allebei naar de sneeuw keken en beseften dat de stoel groot genoeg was voor hen beiden.",
+];
+const HARD = [
+  "aansprakelijkheidsverzekering werkloosheidsuitkering verantwoordelijkheden informatietechnologie grondwetswijziging volksgezondheid werkgelegenheidsbeleid telecommunicatie klimaatverandering investeringsstrategie gezondheidszorgstelsel rechtsbijstandsverzekering",
+  "ontspanningsactiviteiten persoonsgegevensverwerking bedrijfskostenvergoeding openbaar vervoersnetwerk universitaire opleiding beschikbaarheidsstelling arbeidsomstandigheden belastingontwijking",
+  "milieubeleidsontwikkeling rechtspositieregeling pensioenopbouwperiode onderwijsfinanciering verkeersinfrastructuur luchtvaartmaatschappijen overheidsaanbesteding arbeidsmarktparticipatie bevolkingsprognose",
+];
+const AI_Q = [
+  "Schrijf precies 3 zinnen over een interessant wetenschappelijk feit. Geef alleen de tekst, geen inleiding.",
+  "Schrijf een kort verzonnen nieuwsbericht van 3 zinnen over een technologische doorbraak. Alleen de tekst.",
+  "Beschrijf in 3 zinnen een bijzonder natuurfenomeen. Alleen de tekst, geen uitleg.",
+];
+
+/* ── State ──────────────────────────────── */
+const S = {
+  src:'random', text:'', typed:'', started:false, done:false,
+  t0:null, interval:null, errSet:new Set(), errTotal:0, wpm:0,
+  news:[], ni:0, speaking:false, lastText:'',
+};
+
+/* ── DOM ────────────────────────────────── */
+const G = id => document.getElementById(id);
+const D = {
+  wpm:G('wpm'), acc:G('acc'), err:G('err'), time:G('time'),
+  ttext:G('ttext'), tin:G('tin'),
+  pfill:G('pfill'), ppct:G('ppct'),
+  tcard:G('tcard'), nbadge:G('nbadge'), ntitle:G('ntitle'),
+  overlay:G('overlay'), loading:G('loading'), toast:G('toast'),
+  tabs:G('tabs'),
+  btnNew:G('btnNew'), btnNext:G('btnNext'),
+  btnSpeak:G('btnSpeak'), btnReset:G('btnReset'),
+  btnOvNext:G('btnOvNext'), btnOvRetry:G('btnOvRetry'),
+  themeBtn:G('themeBtn'),
+  remoji:G('remoji'), rgrade:G('rgrade'),
+  rwpm:G('rwpm'), racc:G('racc'), rerr:G('rerr'), rtime:G('rtime'),
+};
+
+/* ── Boot ───────────────────────────────── */
+(async () => {
+  loadTheme();
+  bindEvents();
+  await loadText();
+})();
+
+/* ── Events ─────────────────────────────── */
+function bindEvents() {
+  D.themeBtn.addEventListener('click', toggleTheme);
+
+  D.tabs.addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (!t) return;
+    D.tabs.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    S.src = t.dataset.src;
+    D.btnNext.style.display = S.src === 'news' ? 'inline-flex' : 'none';
+    loadText();
+  });
+
+  D.tin.addEventListener('input', onInput);
+  D.tin.addEventListener('keydown', e => {
+    if (e.key === 'Escape') reset();
+    if (e.key === 'Tab') { e.preventDefault(); loadText(); }
+  });
+
+  D.btnNew.addEventListener('click', loadText);
+  D.btnNext.addEventListener('click', nextArticle);
+  D.btnSpeak.addEventListener('click', speak);
+  D.btnReset.addEventListener('click', reset);
+  D.btnOvNext.addEventListener('click', () => { D.overlay.style.display='none'; loadText(); });
+  D.btnOvRetry.addEventListener('click', () => { D.overlay.style.display='none'; retry(); });
+}
+
+/* ── Theme ──────────────────────────────── */
+function loadTheme() {
+  const t = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  D.themeBtn.textContent = t === 'light' ? '🌙' : '☀️';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const nxt = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', nxt);
+  localStorage.setItem('theme', nxt);
+  D.themeBtn.textContent = nxt === 'light' ? '🌙' : '☀️';
+}
+
+/* ── Load ───────────────────────────────── */
+async function loadText() {
+  reset(false);
+  D.overlay.style.display = 'none';
+  D.nbadge.classList.remove('show');
+  if (S.src==='random') setText(rand(RANDOMS));
+  else if (S.src==='story') setText(rand(STORIES));
+  else if (S.src==='hard') setText(rand(HARD));
+  else if (S.src==='news') await loadNews();
+  else await loadAI();
+}
+
+function setText(t) {
+  S.text = t.trim(); S.lastText = S.text;
+  render(); D.tin.value=''; D.tin.focus();
+}
+
+/* ── News ───────────────────────────────── */
+async function loadNews() {
+  if (S.news.length) { showNews(); return; }
+  showLoad(true);
+  try {
+    const url = 'https://feeds.nos.nl/nosnieuwsalgemeen';
+    const res = await fetchTO(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, 9000);
+    const xml = new DOMParser().parseFromString((await res.json()).contents, 'text/xml');
+    S.news = [];
+    xml.querySelectorAll('item').forEach(el => {
+      const title = strip(el.querySelector('title')?.textContent||'').trim();
+      const desc  = strip(el.querySelector('description')?.textContent||'').replace(/\s+/g,' ').trim();
+      if (desc.length > 60) S.news.push({title, desc});
+    });
+    if (!S.news.length) throw 0;
+    S.ni = 0; showNews();
+  } catch {
+    toast('Nieuws niet beschikbaar, willekeurige tekst geladen');
+    setText(rand(RANDOMS));
+  } finally { showLoad(false); }
+}
+function showNews() {
+  const item = S.news[S.ni % S.news.length];
+  D.ntitle.textContent = item.title;
+  D.nbadge.classList.add('show');
+  setText((item.title + '. ' + item.desc).substring(0, 420));
+}
+function nextArticle() {
+  if (!S.news.length) { loadNews(); return; }
+  S.ni = (S.ni + 1) % S.news.length;
+  reset(false); showNews();
+}
+
+/* ── AI ─────────────────────────────────── */
+async function loadAI() {
+  showLoad(true);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        messages:[{role:'user', content:rand(AI_Q)}]
+      })
+    });
+    const d = await r.json();
+    const t = d.content?.find(b=>b.type==='text')?.text;
+    if (!t) throw 0;
+    setText(t.trim().substring(0,500));
+  } catch {
+    toast('AI niet beschikbaar, willekeurige tekst geladen');
+    setText(rand(RANDOMS));
+  } finally { showLoad(false); }
+}
+
+/* ── Render ─────────────────────────────── */
+function render() {
+  const tgt = S.text, typ = S.typed;
+  let h = '';
+  for (let i=0; i<tgt.length; i++) {
+    const c = tgt[i];
+    const d = c===' ' ? '&nbsp;' : c==='\n' ? '<br>' : esc(c);
+    if (i < typ.length) h += `<span class="ch ${typ[i]===c?'ok':'bad'}">${d}</span>`;
+    else if (i===typ.length) h += `<span class="ch cur">${d}</span>`;
+    else h += `<span class="ch">${d}</span>`;
+  }
+  D.ttext.innerHTML = h;
+  D.ttext.querySelector('.ch.cur')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  D.tcard.classList.toggle('active', S.started && !S.done);
+}
+
+/* ── Input ──────────────────────────────── */
+function onInput() {
+  if (S.done) return;
+  const v = D.tin.value;
+  S.typed = v;
+  if (!S.started && v.length>0) { S.started=true; S.t0=Date.now(); startTimer(); }
+  const p = v.length-1;
+  if (p>=0 && p<S.text.length && v[p]!==S.text[p] && !S.errSet.has(p)) {
+    S.errSet.add(p); S.errTotal++;
+  }
+  calcStats(); render(); updateProg();
+  if (v === S.text) finish();
+}
+
+/* ── Stats ──────────────────────────────── */
+function calcStats() {
+  if (!S.t0) return;
+  const mins = (Date.now()-S.t0)/60000;
+  const words = S.typed.trim().split(/\s+/).filter(Boolean).length;
+  S.wpm = mins>0 ? Math.round(words/mins) : 0;
+  D.wpm.textContent = S.wpm;
+  const len = S.typed.length;
+  const a = len>0 ? Math.max(0,Math.round(((len-S.errTotal)/len)*100)) : null;
+  D.acc.textContent = a!==null ? a+'%' : '—';
+  D.err.textContent = S.errTotal;
+}
+function updateProg() {
+  const p = S.text.length>0 ? Math.min(100,Math.round(S.typed.length/S.text.length*100)) : 0;
+  D.pfill.style.width = p+'%'; D.ppct.textContent = p+'%';
+}
+
+/* ── Timer ──────────────────────────────── */
+function startTimer() {
+  clearInterval(S.interval);
+  S.interval = setInterval(() => {
+    if (!S.t0) return;
+    const s = Math.floor((Date.now()-S.t0)/1000);
+    const m = Math.floor(s/60), ss = s%60;
+    D.time.textContent = m>0 ? `${m}:${String(ss).padStart(2,'0')}` : s+'s';
+    calcStats();
+  }, 400);
+}
+function stopTimer() { clearInterval(S.interval); S.interval=null; }
+function elStr() {
+  if (!S.t0) return '0s';
+  const s = Math.floor((Date.now()-S.t0)/1000);
+  const m = Math.floor(s/60), ss=s%60;
+  return m>0 ? `${m}:${String(ss).padStart(2,'0')}` : s+'s';
+}
+
+/* ── Finish ─────────────────────────────── */
+function finish() {
+  S.done=true; stopTimer(); render();
+  const len=S.typed.length, e=S.errTotal;
+  const a = len>0 ? Math.max(0,Math.round(((len-e)/len)*100)) : 100;
+  const t = elStr();
+  D.rwpm.textContent=S.wpm; D.racc.textContent=a+'%';
+  D.rerr.textContent=e; D.rtime.textContent=t;
+  const {emoji,grade} = grade2(S.wpm,a);
+  D.remoji.textContent=emoji; D.rgrade.textContent=grade;
+  D.overlay.style.display='flex';
+}
+function grade2(w,a) {
+  if(a<70) return {emoji:'😅',grade:'Focus eerst op nauwkeurigheid. Snelheid volgt vanzelf!'};
+  if(w<20) return {emoji:'🌱',grade:'Goed begin! Elke oefening maakt je sneller.'};
+  if(w<40) return {emoji:'📝',grade:'Je groeit! Boven het niveau van een beginner.'};
+  if(w<60) return {emoji:'🚀',grade:'Goede snelheid! Je zit boven het gemiddelde.'};
+  if(w<80) return {emoji:'⚡',grade:'Indrukwekkend! Je bent een ervaren typer.'};
+  return {emoji:'🏆',grade:'Uitstekend! Je behoort tot de snelste typisten.'};
+}
+
+/* ── Reset/Retry ────────────────────────── */
+function reset(refocus=true) {
+  stopTimer();
+  Object.assign(S,{typed:'',started:false,done:false,t0:null,errSet:new Set(),errTotal:0,wpm:0});
+  D.tin.value='';
+  D.wpm.textContent='0'; D.acc.textContent='—';
+  D.err.textContent='0'; D.time.textContent='0:00';
+  D.pfill.style.width='0%'; D.ppct.textContent='0%';
+  D.tcard.classList.remove('active');
+  render(); if(refocus) D.tin.focus();
+}
+function retry() { reset(false); S.text=S.lastText; render(); D.tin.focus(); }
+
+/* ── Speak ──────────────────────────────── */
+function speak() {
+  if (!window.speechSynthesis) { toast('Spraak niet beschikbaar'); return; }
+  if (S.speaking) {
+    speechSynthesis.cancel(); S.speaking=false;
+    D.btnSpeak.classList.remove('speaking');
+    D.btnSpeak.innerHTML = svgSpeak()+'Lees voor';
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(S.text);
+  u.lang='nl-NL'; u.rate=0.88;
+  const nl = speechSynthesis.getVoices().find(v=>v.lang.startsWith('nl'));
+  if(nl) u.voice=nl;
+  u.onstart = () => { S.speaking=true; D.btnSpeak.classList.add('speaking'); D.btnSpeak.innerHTML=svgSpeak()+'Stoppen'; };
+  u.onend = u.onerror = () => { S.speaking=false; D.btnSpeak.classList.remove('speaking'); D.btnSpeak.innerHTML=svgSpeak()+'Lees voor'; };
+  speechSynthesis.speak(u);
+}
+function svgSpeak(){return`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;}
+if(window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged',()=>{});
+
+/* ── Utils ──────────────────────────────── */
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function strip(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent||''}
+function showLoad(on){D.loading.style.display=on?'flex':'none'}
+async function fetchTO(url,ms){
+  const c=new AbortController(), id=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});clearTimeout(id);return r}
+  catch(e){clearTimeout(id);throw e}
+}
+let _tt;
+function toast(msg){
+  D.toast.textContent=msg; D.toast.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>D.toast.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
